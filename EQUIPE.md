@@ -1,20 +1,12 @@
 # 👥 Équipe
 
-**Nom de l'équipe** : <nom de l'équipe>
+**Nom de l'équipe** : nova-applicant
 
-**Dépôt** : https://github.com/<owner>/<repo>
+**Dépôt** : https://github.com/mzoru/nova-applicant
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
 | @mzoru | API | Mattias Uroz |
-| @LOGIN_WORKER | Worker | <nom prénom> |
-| @LOGIN_INFRA | Plateforme | <nom prénom> |
-| @MaryamGeorgi | CI & Ops | <Maryam Georgi> |
-
-<!--
-Règles :
-- Chacun remplace SA ligne dans SA propre PR (séquence 0), avec un commit `chore(team): ...`.
-- Équipe de 3 : une seule ligne pour la personne qui cumule les rôles, par exemple
-  | @alice | Plateforme, CI & Ops | Alice Martin |
-- Les logins sont utilisés par ./scripts/check.sh team et par l'enseignant pour la notation.
--->
+| @MaryamGeorgi | CI & Ops | Maryam Georgi |
+| @SamuelW05 | Worker | Samuel Weistroffer |
+| @Remiquidort | Plateforme | Rémi Fegnoux |
