@@ -24,9 +24,22 @@ SECRETS_DIR = os.environ.get("SECRETS_DIR", "/run/secrets")
 logging.basicConfig(level=logging.INFO, format="%(asctime)s worker %(levelname)s %(message)s")
 log = logging.getLogger("worker")
 
-# TODO(worker): déclarer les métriques du contrat : Counters `jobs_processed_total`
-#   et `jobs_failed_total`, Histogram `job_processing_seconds`.
+log = logging.getLogger(__name__)
 
+JOBS_PROCESSED = Counter(
+    "jobs_processed_total",
+    "Jobs traités avec succès"
+)
+
+JOBS_FAILED = Counter(
+    "jobs_failed_total",
+    "Jobs en échec"
+)
+
+PROCESSING_SECONDS = Histogram(
+    "job_processing_seconds",
+    "Durée de traitement des jobs en secondes"
+)
 
 class PermanentError(Exception):
     """Erreur définitive (fichier absent...) : inutile de réessayer le message."""
@@ -65,13 +78,19 @@ def aws(service, kind="client"):
 
 
 def compute_stats(data):
-    """Calcule les statistiques du contrat pour le contenu `data` (bytes)."""
-    # TODO(worker): renvoyer {"lines", "words", "bytes", "sha256"} :
-    #   lines = nombre de lignes (str.splitlines), words = nombre de mots (str.split),
-    #   bytes = taille en octets, sha256 = empreinte hexadécimale (hashlib).
-    #   Décoder en UTF-8 avec errors="replace" pour ne jamais planter sur un binaire.
-    return {}
+    texte = data.decode("utf-8", errors="replace")
 
+    lines = len(texte.splitlines())
+    words = len(texte.split())
+    size = len(data)
+    sha256 = hashlib.sha256(data).hexdigest()
+
+    return {
+        "lines": lines,
+        "words": words,
+        "bytes": size,
+        "sha256": sha256,
+    }
 
 def process(body, s3, table):
     """Traite un message SQS. Lève PermanentError si le job ne pourra jamais réussir."""
