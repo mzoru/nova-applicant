@@ -70,9 +70,12 @@ def count_request(response):
 
 @app.get("/healthz")
 def healthz():
-    # TODO(api): vérifier que Floci est joignable (ex. head_bucket sur le bucket) ;
-    #   200 {"status": "ok", "version": APP_VERSION} sinon 503 {"status": "error"}.
-    return jsonify(status="à implémenter", version=APP_VERSION), 501
+    try:
+        aws("s3").head_bucket(Bucket=BUCKET_NAME)
+    except Exception as exc:  # Floci injoignable, bucket absent, identifiants refusés…
+        app.logger.warning("healthz: %s", exc)
+        return jsonify(status="error"), 503
+    return jsonify(status="ok", version=APP_VERSION)
 
 
 @app.post("/upload")
