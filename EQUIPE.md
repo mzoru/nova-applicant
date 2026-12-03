@@ -9,7 +9,7 @@
 | @mzoru | API | Mattias Uroz |
 | @LOGIN_WORKER | Worker | <nom prénom> |
 | @LOGIN_INFRA | Plateforme | <nom prénom> |
-| @MaryamGeorgi_OPS | CI & Ops | <Maryam Georgi> |
+| @MaryamGeorgi | CI & Ops | <Maryam Georgi> |
 
 <!--
 Règles :
