@@ -1,8 +1,8 @@
 # 👥 Équipe
 
-**Nom de l'équipe** : <nom de l'équipe>
+**Nom de l'équipe** : nova-applicant
 
-**Dépôt** : https://github.com/<owner>/<repo>
+**Dépôt** : https://github.com/mzoru/nova-applicant
 
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
