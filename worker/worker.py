@@ -27,6 +27,22 @@ log = logging.getLogger("worker")
 # TODO(worker): déclarer les métriques du contrat : Counters `jobs_processed_total`
 #   et `jobs_failed_total`, Histogram `job_processing_seconds`.
 
+log = logging.getLogger(__name__)
+
+JOBS_PROCESSED = Counter(
+    "jobs_processed_total",
+    "Jobs traités avec succès"
+)
+
+JOBS_FAILED = Counter(
+    "jobs_failed_total",
+    "Jobs en échec"
+)
+
+PROCESSING_SECONDS = Histogram(
+    "job_processing_seconds",
+    "Durée de traitement des jobs en secondes"
+)
 
 class PermanentError(Exception):
     """Erreur définitive (fichier absent...) : inutile de réessayer le message."""
