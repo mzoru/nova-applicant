@@ -93,13 +93,32 @@ def compute_stats(data):
     }
 
 def process(body, s3, table):
-    """Traite un message SQS. Lève PermanentError si le job ne pourra jamais réussir."""
-    # TODO(worker): décoder le JSON du message (contrat), lire l'objet S3 (bucket, key),
-    #   calculer compute_stats et écrire l'item complet status=DONE (+ filename, processed_at).
-    #   Fichier absent (NoSuchKey) => lever PermanentError. JSON invalide => laisser l'exception
-    #   remonter : le message sera retenté puis partira en DLQ (maxReceiveCount=3).
-    raise NotImplementedError("TODO(worker): process()")
+    msg = json.loads(body)
 
+    job_id = msg["job_id"]
+    bucket = msg["bucket"]
+    key = msg["key"]
+
+    try:
+        obj = s3.get_object(Bucket=bucket, Key=key)
+        data = obj["Body"].read()
+    except s3.exceptions.NoSuchKey:
+        raise PermanentError(
+            f"fichier introuvable : s3://{bucket}/{key}"
+        )
+
+    stats = compute_stats(data)
+
+    table.put_item(
+        Item={
+            "job_id": job_id,
+            "status": "DONE",
+            "filename": key.rsplit("/", 1)[-1],
+            "processed_at": datetime.now(UTC).isoformat(),
+            **stats,
+        }
+    )
+    """Traite un message SQS. Lève PermanentError si le job ne pourra jamais réussir."""
 
 def handle(message, sqs, queue_url, s3, table):
     """Traite un message et décide de son sort : supprimé, FAILED, ou retenté (→ DLQ)."""
