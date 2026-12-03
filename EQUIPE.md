@@ -7,8 +7,8 @@
 | Login GitHub | Rôle(s) | Prénom Nom |
 |---|---|---|
 | @mzoru | API | Mattias Uroz |
-| @LOGIN_WORKER | Worker | <nom prénom> |
-| @LOGIN_INFRA | Plateforme | Rémi Fegnoux |
+| @SamuelW05 | Worker | Samuel Weistroffer |
+| @Remiquidort | Plateforme | <nom prénom> |
 | @LOGIN_OPS | CI & Ops | <nom prénom> |
 
 <!--
