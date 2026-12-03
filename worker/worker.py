@@ -121,15 +121,61 @@ def process(body, s3, table):
     """Traite un message SQS. Lève PermanentError si le job ne pourra jamais réussir."""
 
 def handle(message, sqs, queue_url, s3, table):
-    """Traite un message et décide de son sort : supprimé, FAILED, ou retenté (→ DLQ)."""
     receipt = message["ReceiptHandle"]
-    # TODO(worker): appeler process() en mesurant sa durée (PROCESSING_SECONDS) puis :
-    #   - succès          => delete_message + JOBS_PROCESSED ;
-    #   - PermanentError  => item status=FAILED avec "error", delete_message, JOBS_FAILED ;
-    #   - autre exception => change_message_visibility(VisibilityTimeout=0) pour un retry
-    #                        immédiat (la redrive policy l'enverra en DLQ), JOBS_FAILED.
-    #   Le worker ne doit JAMAIS planter à cause d'un message.
+    body = message["Body"]
 
+    start = time.monotonic()
+
+    try:
+        # Traiter le message
+        process(body, s3, table)
+
+        # Succès : supprimer le message de la file SQS
+        sqs.delete_message(
+            QueueUrl=queue_url,
+            ReceiptHandle=receipt
+        )
+
+        JOBS_PROCESSED.inc()
+
+    except PermanentError as exc:
+        # Erreur définitive : enregistrer le job en échec
+        job_id = json.loads(body)["job_id"]
+
+        table.put_item(
+            Item={
+                "job_id": job_id,
+                "status": "FAILED",
+                "error": str(exc),
+                "processed_at": datetime.now(UTC).isoformat()
+            }
+        )
+
+        # Supprimer le message puisqu'il ne doit pas être réessayé
+        sqs.delete_message(
+            QueueUrl=queue_url,
+            ReceiptHandle=receipt
+        )
+
+        JOBS_FAILED.inc()
+
+    except Exception as exc:  # noqa: BLE001
+        # Erreur temporaire ou inattendue : conserver le message
+        log.exception("Erreur pendant le traitement du message : %s", exc)
+
+        # Rendre le message immédiatement disponible pour un nouvel essai
+        sqs.change_message_visibility(
+            QueueUrl=queue_url,
+            ReceiptHandle=receipt,
+            VisibilityTimeout=0
+        )
+
+        JOBS_FAILED.inc()
+
+    finally:
+        # Enregistrer la durée totale du traitement
+        PROCESSING_SECONDS.observe(time.monotonic() - start)
+    """Traite un message et décide de son sort : supprimé, FAILED, ou retenté (→ DLQ)."""
 
 def get_queue_url(sqs):
     """Attend que la queue existe (l'init infra peut être en retard au démarrage)."""
